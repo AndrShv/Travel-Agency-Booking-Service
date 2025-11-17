@@ -103,6 +103,7 @@ public class RabbitMqConfig {
         return BindingBuilder.bind(bookingQueue).to(bookingExchange).with("booking.#");
     }
 
+
     // --- Declarables ---
     @Bean
     public Declarables rabbitDeclarables() {
