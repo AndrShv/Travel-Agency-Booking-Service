@@ -1,7 +1,6 @@
 package com.example.project.interfaces;
 
 
-
 import com.example.project.dto.BookingDto;
 import com.example.project.entity.Booking;
 import com.example.project.enums.BookingStatus;
@@ -18,10 +17,6 @@ public interface BookingService {
 
     void updateBookingStatus(UUID bookingId, String status);
 
-    List<BookingDto> getAllCustomBookings();
-
-    List<Booking> getCustomBookings();
-
     void addTourToUserCart(UUID userId, UUID tourId, int peopleCount);
 
     BookingDto updateBooking(UUID id, BookingDto bookingDto);
@@ -31,6 +26,11 @@ public interface BookingService {
     void cancelBooking(UUID id);
 
     void deleteBooking(UUID id);
+
+    List<BookingDto> getAllCustomBookings();
+
+    List<Booking> getCustomBookings();
+
 
 }
 
