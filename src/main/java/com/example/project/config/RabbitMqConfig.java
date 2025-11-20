@@ -1,6 +1,7 @@
 package com.example.project.config;
 
 import org.springframework.amqp.core.*;
+import org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
@@ -103,6 +104,7 @@ public class RabbitMqConfig {
         return BindingBuilder.bind(bookingQueue).to(bookingExchange).with("booking.#");
     }
 
+
     // --- Declarables ---
     @Bean
     public Declarables rabbitDeclarables() {
@@ -120,5 +122,25 @@ public class RabbitMqConfig {
                 bindingAuth(authQueue(), authExchange()),
                 bindingBooking(bookingQueue(), bookingExchange())
         );
+    }
+
+
+    @Bean
+    public SimpleRabbitListenerContainerFactory rabbitListenerFactory(
+            ConnectionFactory connectionFactory,
+            Jackson2JsonMessageConverter messageConverter
+    ) {
+        SimpleRabbitListenerContainerFactory factory = new SimpleRabbitListenerContainerFactory();
+
+        factory.setConnectionFactory(connectionFactory);
+        factory.setMessageConverter(messageConverter);
+
+        factory.setConcurrentConsumers(3);
+        factory.setMaxConcurrentConsumers(10);
+
+        factory.setDefaultRequeueRejected(false);
+        factory.setAcknowledgeMode(AcknowledgeMode.MANUAL);
+
+        return factory;
     }
 }
