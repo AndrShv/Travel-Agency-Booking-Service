@@ -1,7 +1,7 @@
 package com.example.project.service;
 
 import com.example.project.entity.UserCacheModel;
-import com.example.project.events.AuthBookingEvent;
+import com.example.project.event.AuthBookingEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 

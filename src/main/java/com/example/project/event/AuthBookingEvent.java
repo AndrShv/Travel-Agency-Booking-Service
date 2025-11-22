@@ -1,4 +1,4 @@
-package com.example.project.events;
+package com.example.project.event;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

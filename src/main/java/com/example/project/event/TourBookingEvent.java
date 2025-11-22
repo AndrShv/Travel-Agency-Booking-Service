@@ -1,4 +1,4 @@
-package com.example.project.events;
+package com.example.project.event;
 
 
 import com.example.project.entity.TourCacheModel;

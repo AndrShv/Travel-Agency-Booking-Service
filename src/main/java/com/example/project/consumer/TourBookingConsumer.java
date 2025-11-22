@@ -1,6 +1,6 @@
 package com.example.project.consumer;
 
-import com.example.project.events.TourBookingEvent;
+import com.example.project.event.TourBookingEvent;
 import com.example.project.service.TourCacheService;
 import com.rabbitmq.client.Channel;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class TourBookingConsumer {
 
     private final TourCacheService tourCacheService;
 
-    @RabbitListener(queues = "home.travel.agency.queue")
+    @RabbitListener(queues = "home.travel.agency.queue", containerFactory = "rabbitListenerFactory")
     public void handle(TourBookingEvent event, Message msg, Channel channel) throws IOException {
 
         try {
