@@ -115,21 +115,4 @@ public class RabbitMqConfig {
     }
 
     // --- Declarables ---
-    @Bean
-    public Declarables rabbitDeclarables() {
-        return new Declarables(
-                authExchange(),
-                bookingExchange(),
-                logExchange(),
-                homeExchange(),
-                homeQueue(),
-                authQueue(),
-                bookingQueue(),
-                logQueue(),
-                bindingHome(homeQueue(), homeExchange()),
-                bindingAuth(authQueue(), authExchange()),
-                bindingBooking(bookingQueue(), bookingExchange()),
-                bindingLog(logQueue(), logExchange())
-        );
-    }
 }

@@ -10,6 +10,8 @@ import com.example.project.exceptions.UserNotFoundException;
 import com.example.project.interfaces.BookingService;
 import com.example.project.mappers.BookingMapper;
 import com.example.project.repository.BookingRepository;
+import com.example.project.event.AuthBookingResponseEvent;
+import com.example.project.event.BookingAuthEvent;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,9 +27,10 @@ import java.util.UUID;
 public class BookingServiceImpl implements BookingService {
 
     private final BookingRepository bookingRepository;
-    private final UserCacheService userCacheService;
+    private final UserCacheServiceImpl userCacheService;
     private final BookingMapper bookingMapper;
-    private final TourCacheService tourCacheService;
+    private final TourCacheServiceImpl tourCacheService;
+    private final BookingToAuthProducer bookingToAuthProducer; // RPC продюсер
 
     @Override
     public List<BookingDto> getAllBookings() {
@@ -57,12 +60,29 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingDto createBooking(BookingDto bookingDto) {
-
         UUID userId = UUID.fromString(bookingDto.getUserId());
         UUID tourId = UUID.fromString(bookingDto.getTourId());
 
-        UserCacheModel user = userCacheService.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("Пользователь не найден"));
+        UserCacheModel user = userCacheService.findById(userId).orElse(null);
+
+        // Если нет в кэше, делаем RPC запрос к Auth
+        if (user == null) {
+            BookingAuthEvent request = new BookingAuthEvent();
+            request.setUserId(userId);
+            request.setCorrelationId(UUID.randomUUID().toString());
+
+            AuthBookingResponseEvent response = bookingToAuthProducer.checkUserInAuth(request);
+
+            if (!response.isExists()) {
+                throw new UserNotFoundException("Пользователь не найден в Auth сервисе");
+            }
+
+            user = new UserCacheModel();
+            user.setUserId(response.getUserId());
+            user.setUsername(response.getUsername());
+            user.setEmail(response.getEmail());
+            userCacheService.save(user);
+        }
 
         var tour = tourCacheService.findById(tourId)
                 .orElseThrow(() -> new TourNotFoundException("Тур не найден"));
@@ -80,6 +100,7 @@ public class BookingServiceImpl implements BookingService {
         dto.setUserName(user.getUsername());
         dto.setTourName(tour.getName());
         dto.setDetails("People: " + saved.getPeopleCount());
+
         return dto;
     }
 
@@ -104,8 +125,26 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void addTourToUserCart(UUID userId, UUID tourId, int peopleCount) {
-        UserCacheModel user = userCacheService.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("Пользователь не найден"));
+        // Проверяем пользователя через кэш или RPC
+        UserCacheModel user = userCacheService.findById(userId).orElse(null);
+
+        if (user == null) {
+            BookingAuthEvent request = new BookingAuthEvent();
+            request.setUserId(userId);
+            request.setCorrelationId(UUID.randomUUID().toString());
+
+            AuthBookingResponseEvent response = bookingToAuthProducer.checkUserInAuth(request);
+
+            if (!response.isExists()) {
+                throw new UserNotFoundException("Пользователь не найден в Auth сервисе");
+            }
+
+            user = new UserCacheModel();
+            user.setUserId(response.getUserId());
+            user.setUsername(response.getUsername());
+            user.setEmail(response.getEmail());
+            userCacheService.save(user);
+        }
 
         var tour = tourCacheService.findById(tourId)
                 .orElseThrow(() -> new TourNotFoundException("Тур не найден"));
