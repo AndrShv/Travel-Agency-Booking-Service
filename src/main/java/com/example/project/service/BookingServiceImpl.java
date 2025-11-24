@@ -30,7 +30,7 @@ public class BookingServiceImpl implements BookingService {
     private final UserCacheServiceImpl userCacheService;
     private final BookingMapper bookingMapper;
     private final TourCacheServiceImpl tourCacheService;
-    private final BookingToAuthProducer bookingToAuthProducer; // RPC продюсер
+    private final BookingToAuthProducer bookingToAuthProducer;
 
     @Override
     public List<BookingDto> getAllBookings() {

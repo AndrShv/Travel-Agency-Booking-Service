@@ -17,7 +17,7 @@ public class BookingToAuthProducer {
     public AuthBookingResponseEvent checkUserInAuth(BookingAuthEvent event) {
         log.info("📤 Отправка запроса в Auth сервис: {}", event);
         AuthBookingResponseEvent response = (AuthBookingResponseEvent) rabbitTemplate
-                .convertSendAndReceive("auth.travel.agency.exchange", "auth.user.check", event);
+                .convertSendAndReceive("auth.exchange", "auth.check.user", event);
 
         log.info("📥 Получен ответ от Auth: {}", response);
         return response;
