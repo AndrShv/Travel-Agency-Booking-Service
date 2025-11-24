@@ -1,26 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: log-service
+  name: booking-service-1-0
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: log-service
+      app: booking-service-1-0
   template:
     metadata:
       labels:
-        app: log-service
+        app: booking-service-1-0
     spec:
       containers:
-        - name: log-service
-          image: log-service:latest
+        - name: booking-service
+          image: booking-service-1-0:latest
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8083
+            - containerPort: 8084
           env:
             - name: SPRING_DATASOURCE_URL
-              value: jdbc:mysql://mysql:3306/logservice
+              value: jdbc:mysql://mysql:3306/bookingservice
             - name: SPRING_DATASOURCE_USERNAME
               value: root
             - name: SPRING_DATASOURCE_PASSWORD
