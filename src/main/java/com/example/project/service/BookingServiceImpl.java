@@ -2,8 +2,11 @@ package com.example.project.service;
 
 import com.example.project.dto.BookingDto;
 import com.example.project.entity.Booking;
+import com.example.project.entity.TourCacheModel;
 import com.example.project.entity.UserCacheModel;
 import com.example.project.enums.BookingStatus;
+import com.example.project.event.TourBookingCreatingEvent;
+import com.example.project.event.TourBookingCreatingResponseEvent;
 import com.example.project.exceptions.BookingNotFoundException;
 import com.example.project.exceptions.TourNotFoundException;
 import com.example.project.exceptions.UserNotFoundException;
@@ -31,6 +34,7 @@ public class BookingServiceImpl implements BookingService {
     private final BookingMapper bookingMapper;
     private final TourCacheServiceImpl tourCacheService;
     private final BookingToAuthProducer bookingToAuthProducer;
+    private final BookingToTourProducer bookingToTourProducer;
 
     @Override
     public List<BookingDto> getAllBookings() {
@@ -65,7 +69,6 @@ public class BookingServiceImpl implements BookingService {
 
         UserCacheModel user = userCacheService.findById(userId).orElse(null);
 
-        // Если нет в кэше, делаем RPC запрос к Auth
         if (user == null) {
             BookingAuthEvent request = new BookingAuthEvent();
             request.setUserId(userId);
@@ -84,9 +87,28 @@ public class BookingServiceImpl implements BookingService {
             userCacheService.save(user);
         }
 
-        var tour = tourCacheService.findById(tourId)
-                .orElseThrow(() -> new TourNotFoundException("Тур не найден"));
+       TourCacheModel tour= tourCacheService.findById(tourId).orElse(null);
 
+        if (tour == null) {
+            TourBookingCreatingEvent request = new TourBookingCreatingEvent();
+            request.setTourId(tourId);
+            request.setCorrelationId(UUID.randomUUID().toString());
+
+            TourBookingCreatingResponseEvent response = bookingToTourProducer.checkTourInTour(request);
+
+            if (!response.isExists() || response == null) {
+                throw new TourNotFoundException("Тур не найден в Tour сервисе");
+            }
+            tour = new TourCacheModel();
+            tour.setTourId(response.getTourId());
+            tour.setName(response.getName());
+            tour.setTourType(response.getTourType());
+            tour.setTransferType(response.getTransferType());
+            tour.setHotelType(response.getHotelType());
+            tour.setPrice(response.getPrice());
+            tourCacheService.save(tour);
+
+        }
         Booking booking = new Booking();
         booking.setUserId(userId);
         booking.setTourId(tourId);

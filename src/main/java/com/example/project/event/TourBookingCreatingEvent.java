@@ -1,7 +1,6 @@
 package com.example.project.event;
 
 
-import com.example.project.entity.TourCacheModel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,14 +12,8 @@ import java.util.UUID;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TourBookingEvent {
-
-    private TourCacheModel tour;
-
-    private String actionType;
-    private String username;
-    private UUID userId;
-    private String email;
-
+public class TourBookingCreatingEvent {
+    private UUID tourId;
+    private String correlationId;
 }
 

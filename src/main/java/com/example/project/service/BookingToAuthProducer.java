@@ -15,11 +15,11 @@ public class BookingToAuthProducer {
     private final RabbitTemplate rabbitTemplate;
 
     public AuthBookingResponseEvent checkUserInAuth(BookingAuthEvent event) {
-        log.info("📤 Отправка запроса в Auth сервис: {}", event);
+        log.info("📤 Отправка запроса в Tour Service: {}", event);
         AuthBookingResponseEvent response = (AuthBookingResponseEvent) rabbitTemplate
-                .convertSendAndReceive("auth.exchange", "auth.check.user", event);
+                .convertSendAndReceive("auth.exchange", "auth.check.tour", event);
 
-        log.info("📥 Получен ответ от Auth: {}", response);
+        log.info("📥 Получен ответ от Tour Service: {}", response);
         return response;
     }
 }
