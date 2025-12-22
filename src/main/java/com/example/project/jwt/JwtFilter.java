@@ -40,8 +40,9 @@ public class JwtFilter extends OncePerRequestFilter {
             List<String> authoritiesFromToken = jwtUtil.getAuthoritiesFromToken(token);
 
             var authorities = authoritiesFromToken.stream()
-                    .map(SimpleGrantedAuthority::new)
+                    .map(a -> new SimpleGrantedAuthority("ROLE_" + a))
                     .collect(Collectors.toList());
+
 
             var authentication = new UsernamePasswordAuthenticationToken(
                     email, null, authorities);
