@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: booking-service-1-3
+  name: booking-service-1-8
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: booking-service-1-3
+      app: booking-service-1-8
   template:
     metadata:
       labels:
-        app: booking-service-1-3
+        app: booking-service-1-8
     spec:
       containers:
         - name: booking-service
-          image: booking-service-1-3:latest
+          image: booking-service-1-8:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8084
@@ -33,3 +33,11 @@ spec:
               value: guest
             - name: SPRING_RABBITMQ_PASSWORD
               value: guest
+            - name: SERVER_PORT
+              value: "8084"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service-1-9:8081"
+            - name: TOUR_SERVICE_URL
+              value: "http://home-service-4-1:8082"
+            - name: ACCESS_SERVICE_URL
+              value: "http://access-service-4-9:8085"
