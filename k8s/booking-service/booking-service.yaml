@@ -1,10 +1,10 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: booking-service-1-8
+  name: booking-service-2-3
 spec:
   selector:
-    app: booking-service-1-8
+    app: booking-service-2-3
   ports:
     - protocol: TCP
       port: 8084

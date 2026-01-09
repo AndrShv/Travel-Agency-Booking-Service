@@ -96,9 +96,14 @@ public class BookingServiceImpl implements BookingService {
 
             TourBookingCreatingResponseEvent response = bookingToTourProducer.checkTourInTour(request);
 
-            if (!response.isExists() || response == null) {
+            if (response == null) {
+                throw new TourNotFoundException("Tour сервис не ответил");
+            }
+
+            if (!response.isExists()) {
                 throw new TourNotFoundException("Тур не найден в Tour сервисе");
             }
+
             tour = new TourCacheModel();
             tour.setTourId(response.getTourId());
             tour.setName(response.getName());
