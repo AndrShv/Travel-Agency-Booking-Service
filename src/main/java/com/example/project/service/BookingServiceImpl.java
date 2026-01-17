@@ -152,7 +152,6 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     public void addTourToUserCart(UUID userId, UUID tourId, int peopleCount) {
-        // Проверяем пользователя через кэш или RPC
         UserCacheModel user = userCacheService.findById(userId).orElse(null);
 
         if (user == null) {
