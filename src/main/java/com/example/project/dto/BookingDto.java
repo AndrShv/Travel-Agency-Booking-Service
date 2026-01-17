@@ -27,7 +27,6 @@ public class BookingDto {
 
     private LocalDate bookingDate;
 
-
     private String details;
 
     @NotNull(message = "Status is required")
